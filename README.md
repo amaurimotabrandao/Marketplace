@@ -63,20 +63,58 @@ Antes de executar o projeto, é necessário ter instalado:
 
 O projeto utiliza PostgreSQL como banco de dados relacional.
 
-A configuração de conexão pode ser definida no arquivo `application.yml`:
+A configuração de conexão pode ser definida no arquivo `application.yaml`:
 
 ```yaml
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/marketplace
-    username: developer
-    password: 123456
+    username: DB_USERNAME
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
 ```
+
+### Variáveis de ambiente
+
+A aplicação utiliza variáveis de ambiente para configurar a conexão com o banco de dados PostgreSQL, evitando o armazenamento de credenciais diretamente nos arquivos de configuração.
+
+As seguintes variáveis devem ser configuradas no ambiente de execução da aplicação:
+
+| Variável | Descrição | Exemplo |
+|---|---|---|
+| `DB_URL` | URL de conexão com o banco de dados PostgreSQL. | `jdbc:postgresql://localhost:5432/marketplace` |
+| `DB_USERNAME` | Usuário utilizado para autenticação no banco de dados. | `developer` |
+| `DB_PASSWORD` | Senha do usuário do banco de dados. | `sua_senha` |
+
+**Exemplo de configuração:**
+
+```properties
+DB_URL=jdbc:postgresql://localhost:5432/marketplace
+DB_USERNAME=developer
+DB_PASSWORD=sua_senha
+```
+
+Essas variáveis são referenciadas no arquivo `application.yaml` por meio de placeholders do Spring Boot:
+
+```yaml
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/marketplace}
+    username: ${DB_USERNAME:developer}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+```
+
+**Importante:**
+- As variáveis devem estar configuradas no ambiente em que a aplicação será executada, como IntelliJ IDEA ou terminal.
+- O Spring Boot não carrega automaticamente as variáveis definidas no arquivo `.env`.
+- A variável `DB_PASSWORD` é obrigatória e deve ser informada no ambiente de execução.
+- Não versionar credenciais ou senhas reais no repositório.
+
 
 ## Executando o projeto
 
