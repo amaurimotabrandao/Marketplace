@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-schema-marketplace.sql
+
+  - include:
+      file: db/changelog/changes/002-create-user-business-product-table.sql
+
+
