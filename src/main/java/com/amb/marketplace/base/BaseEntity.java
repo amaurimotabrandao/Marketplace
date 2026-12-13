@@ -31,7 +31,7 @@ public abstract class BaseEntity  {
 
     protected LocalDateTime created = LocalDateTime.now();
     protected LocalDateTime updated;
-    protected boolean ativo = true;
+    protected Boolean ativo = Boolean.TRUE;
     private static final ModelMapper UPDATE_MAPPER = createUpdateMapper();
     private static final ModelMapper PATCH_MAPPER = createPatchMapper();
     private static final Set<String> PROTECTED_FIELDS =

@@ -5,7 +5,7 @@ import com.amb.marketplace.base.MarcketplaceError;
 import com.amb.marketplace.base.ValidationGroups.Create;
 import com.amb.marketplace.base.ValidationGroups.Patch;
 import com.amb.marketplace.base.ValidationGroups.Update;
-import com.amb.marketplace.catalog.dto.request.ProductResquest;
+import com.amb.marketplace.catalog.dto.request.ProductRequest;
 import com.amb.marketplace.catalog.dto.response.ProductResponse;
 import com.amb.marketplace.catalog.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,6 +13,10 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
@@ -24,6 +28,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.UUID;
 
+@Validated
 @Tag(name = "Produtos", description = "Operações de cadastro, consulta, atualização e remoção de produtos")
 @RequiredArgsConstructor
 @RequestMapping(value = "/v1/product")
@@ -61,7 +66,7 @@ public class ProductController extends BaseController {
                     )
             }
     )
-    public ResponseEntity<?> save(@RequestBody  @Validated(Create.class) ProductResquest request) {
+    public ResponseEntity<?> save(@RequestBody  @Validated(Create.class) ProductRequest request) {
         ProductResponse saved = service.save(request);
 
         URI location = ServletUriComponentsBuilder
@@ -104,10 +109,7 @@ public class ProductController extends BaseController {
     )
     public ResponseEntity<?>getId(@PathVariable UUID uuid) {
         ProductResponse productResponse = service.getId(uuid);
-        if (productResponse != null) {
-            return ResponseEntity.ok(productResponse);
-        }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(productResponse);
     }
 
 
@@ -130,24 +132,20 @@ public class ProductController extends BaseController {
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )
-                    ),
-                    @ApiResponse(
-                            responseCode = "404",
-                            description = "Produto não encontrado",
-                            content = @Content(
-                                    schema = @Schema(implementation = MarcketplaceError.class)
-                            )
                     )
             }
     )
-    public ResponseEntity<?>getAll(@RequestParam(value = "page", defaultValue = "0") Integer page,
-                                   @RequestParam(value = "size", defaultValue = "10") Integer size,
-                                   @RequestParam(value = "orderBy", defaultValue = "nome") String orderBy,
-                                   @RequestParam(value = "direction", defaultValue = "ASC") String direction) {
+    public ResponseEntity<?>getAll(@RequestParam(value = "page", defaultValue = "0") @PositiveOrZero Integer page,
+                                   @RequestParam(value = "size", defaultValue = "10") @Min(1) @Max(100) Integer size,
+                                   @RequestParam(value = "orderBy", defaultValue = "nome")
+                                       @Pattern(regexp = "nome|preco|sku|quantidadeEstoque",
+                                               message = "deve ser um dos valores: " +
+                                                       "nome, preco, sku, quantidadeEstoque") String orderBy,
+                                   @RequestParam(value = "direction", defaultValue = "ASC")
+                                       @Pattern(regexp = "(?i)ASC|DESC",
+                                               message = "deve ser ASC ou DESC") String direction) {
         Page<ProductResponse> productResponsePage = service.getAll(page, size, orderBy, direction);
-        return productResponsePage.hasContent() ?
-                ResponseEntity.ok(productResponsePage) :
-                ResponseEntity.notFound().build();
+        return ResponseEntity.ok(productResponsePage);
     }
 
 
@@ -180,8 +178,8 @@ public class ProductController extends BaseController {
                     )
             }
     )
-    public ResponseEntity<?>update(@PathVariable UUID uuid, @RequestBody @Validated(Update.class) ProductResquest productResquest) {
-        ProductResponse update = service.update(uuid, productResquest);
+    public ResponseEntity<?>update(@PathVariable UUID uuid, @RequestBody @Validated(Update.class) ProductRequest productRequest) {
+        ProductResponse update = service.update(uuid, productRequest);
         return ResponseEntity.ok(update);
     }
 
@@ -247,8 +245,8 @@ public class ProductController extends BaseController {
                     )
             }
     )
-    public ResponseEntity<?>patch(@PathVariable UUID uuid, @RequestBody @Validated(Patch.class) ProductResquest productResquest) {
-        ProductResponse update = service.patch(uuid, productResquest);
+    public ResponseEntity<?>patch(@PathVariable UUID uuid, @RequestBody @Validated(Patch.class) ProductRequest productRequest) {
+        ProductResponse update = service.patch(uuid, productRequest);
         return ResponseEntity.ok(update);
     }
 

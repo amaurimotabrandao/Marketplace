@@ -51,7 +51,7 @@ CREATE TABLE marketplace.product (
     descricao VARCHAR(1000) NOT NULL,
     preco NUMERIC(12,2) NOT NULL,
     quantidade_estoque INTEGER NOT NULL DEFAULT 0,
-    sku VARCHAR(50),
+    sku VARCHAR(11) NOT NULL,
     ativo BOOLEAN NOT NULL DEFAULT TRUE
 );
 

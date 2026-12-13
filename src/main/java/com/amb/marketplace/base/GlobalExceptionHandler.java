@@ -1,6 +1,8 @@
 package com.amb.marketplace.base;
 
 import jakarta.servlet.http.HttpServletRequest;
+
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -22,6 +24,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<MarcketplaceError> handleNotFound(ResourceNotFoundException ex,
                                                    HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, "Não encontrado", ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<MarcketplaceError> handleConstraintViolation(ConstraintViolationException ex,
+                                                              HttpServletRequest request) {
+        Map<String, String> campos = new LinkedHashMap<>();
+        ex.getConstraintViolations().forEach(v -> {
+            String caminho = v.getPropertyPath().toString();
+            String parametro = caminho.substring(caminho.lastIndexOf('.') + 1);
+            campos.put(parametro, v.getMessage());
+        });
+
+        return build(HttpStatus.BAD_REQUEST, "Parâmetros inválidos",
+                "Um ou mais parâmetros são inválidos", request, campos);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
