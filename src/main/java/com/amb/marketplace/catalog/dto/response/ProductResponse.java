@@ -23,7 +23,7 @@ public class ProductResponse extends BaseDto<ProductEntity> {
     @Schema(description = "Quantidade estoque", example = "50", type = "number")
     private Integer quantidadeEstoque;
 
-    @Schema(description = "Código único do produto no catálogo do negócio", example = "CAM-POLO-AZ-M")
+    @Schema(description = "Código único do produto no catálogo do negócio", example = "CAMPOLOAZMR")
     private String sku;
 
     @Schema(description = "Indica se o produto está ativo(True) ou inativo(False)", example = "true")

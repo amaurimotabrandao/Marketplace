@@ -1,6 +1,7 @@
 package com.amb.marketplace.catalog.dto.request;
 
 import com.amb.marketplace.base.BaseDto;
+import com.amb.marketplace.base.ValidationGroups;
 import com.amb.marketplace.base.ValidationGroups.Create;
 import com.amb.marketplace.base.ValidationGroups.Patch;
 import com.amb.marketplace.base.ValidationGroups.Update;
@@ -40,5 +41,8 @@ public class ProductRequest extends BaseDto<ProductEntity> {
     @Size(max = 11, min = 11, groups = {Create.class, Update.class, Patch.class})
     private String sku;
 
+    @Schema(description = "Indica se o produto está ativo (true) ou inativo (false)", example = "true")
+    @NotNull(groups = {ValidationGroups.Create.class, ValidationGroups.Update.class})
+    private Boolean ativo = Boolean.TRUE;
 
 }

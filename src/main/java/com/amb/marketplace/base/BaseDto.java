@@ -23,10 +23,6 @@ public abstract class BaseDto<E extends BaseEntity> implements Serializable {
     @Schema(description = "UUID do usuário que gravou o registro", example = "22222222-2222-2222-2222-222222222222")
     protected String userId;
 
-    @Schema(description = "Indica se o produto está ativo (true) ou inativo (false)", example = "true")
-    @NotNull(groups = {ValidationGroups.Create.class, ValidationGroups.Update.class, ValidationGroups.Patch.class})
-    private Boolean ativo = Boolean.TRUE;
-
     @SuppressWarnings("unchecked")
     public E toEntity() {
 

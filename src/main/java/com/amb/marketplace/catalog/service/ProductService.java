@@ -36,7 +36,7 @@ public class ProductService extends BaseService {
 
     public Page<ProductResponse> getAll(Integer page, Integer size, String orderBy, String direction, Boolean itensDeletados) {
         PageRequest pageRequest = PageRequest.of(page, size, Sort.Direction.valueOf(direction), orderBy);
-        Page<ProductEntity> productEntityPage = repository.findByAtivo(pageRequest, itensDeletados);
+        Page<ProductEntity> productEntityPage = repository.findByAtivo(pageRequest, !itensDeletados);
         return productEntityPage.map(e -> e.toDTO(ProductResponse.class));
     }
 
