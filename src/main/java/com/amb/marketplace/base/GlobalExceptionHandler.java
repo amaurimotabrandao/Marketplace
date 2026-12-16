@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
                 ex.getMostSpecificCause().getMessage());
 
         return build(HttpStatus.CONFLICT, "Conflito de dados",
-                "Já existe um registro com os mesmos dados únicos (por exemplo, SKU duplicado)",
+                "violação de integridade",
                 request, null);
     }
 

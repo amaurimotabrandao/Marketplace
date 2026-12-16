@@ -143,8 +143,9 @@ public class ProductController extends BaseController {
                                                        "nome, preco, sku, quantidadeEstoque") String orderBy,
                                    @RequestParam(value = "direction", defaultValue = "ASC")
                                        @Pattern(regexp = "(?i)ASC|DESC",
-                                               message = "deve ser ASC ou DESC") String direction) {
-        Page<ProductResponse> productResponsePage = service.getAll(page, size, orderBy, direction);
+                                               message = "deve ser ASC ou DESC") String direction,
+                                    @RequestParam(value = "itensDeletados", defaultValue = "false") Boolean itensDeletados) {
+        Page<ProductResponse> productResponsePage = service.getAll(page, size, orderBy, direction, itensDeletados);
         return ResponseEntity.ok(productResponsePage);
     }
 
@@ -186,7 +187,7 @@ public class ProductController extends BaseController {
     @DeleteMapping(value = "/{uuid}", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
             operationId = "delete",
-            summary = "Deleta um produto",
+            summary = "Deleta um produto logicamente (Atualiza a flag ativo=false)",
             description = "Deleta um produto pelo uuid",
             responses = {
                     @ApiResponse(

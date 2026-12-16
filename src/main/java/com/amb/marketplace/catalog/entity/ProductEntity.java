@@ -3,9 +3,8 @@ package com.amb.marketplace.catalog.entity;
 import com.amb.marketplace.base.BaseEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.validator.constraints.Length;
@@ -18,10 +17,10 @@ import java.math.BigDecimal;
 @Setter
 @Table(schema = "marketplace", name = "product")
 public class ProductEntity extends BaseEntity {
-    @NotEmpty
+    @NotBlank
     private String nome;
 
-    @NotEmpty
+    @NotBlank
     private String descricao;
 
     @PositiveOrZero

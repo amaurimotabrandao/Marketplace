@@ -35,12 +35,10 @@ public class ProductRequest extends BaseDto<ProductEntity> {
     @PositiveOrZero(groups = {Create.class, Update.class, Patch.class})
     private Integer quantidadeEstoque;
 
-    @Schema(description = "Código único do produto no catálogo do negócio", example = "CAM-POLO-AZ-M")
+    @Schema(description = "Código único do produto no catálogo do negócio", example = "CAMPOLOAZMR")
     @NotBlank(groups = {Create.class, Update.class})
-    @Size(max = 50, groups = {Create.class, Update.class, Patch.class})
+    @Size(max = 11, min = 11, groups = {Create.class, Update.class, Patch.class})
     private String sku;
 
-    @Schema(description = "Indica se o produto está ativo (true) ou inativo (false)", example = "true")
-    @NotNull(groups = {Create.class, Update.class})
-    private Boolean ativo;
+
 }

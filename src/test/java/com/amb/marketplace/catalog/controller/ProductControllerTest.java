@@ -131,7 +131,7 @@ class ProductControllerTest {
     @Test
     void getAll_comResultados_deveRetornar200() throws Exception {
         UUID id = UUID.randomUUID();
-        when(service.getAll(0, 10, "nome", "ASC"))
+        when(service.getAll(0, 10, "nome", "ASC", false))
                 .thenReturn(new PageImpl<>(List.of(response(id))));
 
         mockMvc.perform(get(BASE_URL))
@@ -142,7 +142,7 @@ class ProductControllerTest {
 
     @Test
     void getAll_semResultados_deveRetornar404() throws Exception {
-        when(service.getAll(0, 10, "nome", "ASC"))
+        when(service.getAll(0, 10, "nome", "ASC", false))
                 .thenReturn(new PageImpl<>(List.of()));
 
         mockMvc.perform(get(BASE_URL))
@@ -151,7 +151,7 @@ class ProductControllerTest {
 
     @Test
     void getAll_comParametros_devePassarValoresAoService() throws Exception {
-        when(service.getAll(2, 5, "preco", "DESC"))
+        when(service.getAll(2, 5, "preco", "DESC", false))
                 .thenReturn(new PageImpl<>(List.of(response(UUID.randomUUID()))));
 
         mockMvc.perform(get(BASE_URL)
@@ -161,7 +161,7 @@ class ProductControllerTest {
                         .param("direction", "DESC"))
                 .andExpect(status().isOk());
 
-        verify(service).getAll(2, 5, "preco", "DESC");
+        verify(service).getAll(2, 5, "preco", "DESC", false);
     }
 
     // ---------- PUT ----------
