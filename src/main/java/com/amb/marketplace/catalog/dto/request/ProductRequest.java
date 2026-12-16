@@ -43,6 +43,6 @@ public class ProductRequest extends BaseDto<ProductEntity> {
 
     @Schema(description = "Indica se o produto está ativo (true) ou inativo (false)", example = "true")
     @NotNull(groups = {ValidationGroups.Create.class, ValidationGroups.Update.class})
-    private Boolean ativo = Boolean.TRUE;
+    private Boolean ativo;
 
 }
