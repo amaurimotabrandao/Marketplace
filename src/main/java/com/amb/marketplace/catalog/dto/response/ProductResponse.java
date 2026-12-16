@@ -27,5 +27,5 @@ public class ProductResponse extends BaseDto<ProductEntity> {
     private String sku;
 
     @Schema(description = "Indica se o produto está ativo(True) ou inativo(False)", example = "true")
-    private Boolean ativo = Boolean.TRUE;
+    private Boolean ativo;
  }
