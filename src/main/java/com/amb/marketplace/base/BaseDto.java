@@ -2,7 +2,6 @@ package com.amb.marketplace.base;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.core.ResolvableType;
@@ -22,6 +21,11 @@ public abstract class BaseDto<E extends BaseEntity> implements Serializable {
 
     @Schema(description = "UUID do usuário que gravou o registro", example = "22222222-2222-2222-2222-222222222222")
     protected String userId;
+
+    @Schema(description = "Indica se o produto está ativo (true) ou inativo (false)", example = "true")
+    //@NotNull(groups = {ValidationGroups.Create.class, ValidationGroups.Update.class})
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Boolean ativo;
 
     @SuppressWarnings("unchecked")
     public E toEntity() {

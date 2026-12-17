@@ -1,15 +1,18 @@
 package com.amb.marketplace.catalog.dto.request;
 
 import com.amb.marketplace.base.BaseDto;
-import com.amb.marketplace.base.ValidationGroups;
 import com.amb.marketplace.base.ValidationGroups.Create;
 import com.amb.marketplace.base.ValidationGroups.Patch;
 import com.amb.marketplace.base.ValidationGroups.Update;
 import com.amb.marketplace.catalog.entity.ProductEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 
 @Getter
@@ -40,9 +43,5 @@ public class ProductRequest extends BaseDto<ProductEntity> {
     @NotBlank(groups = {Create.class, Update.class})
     @Size(max = 11, min = 11, groups = {Create.class, Update.class, Patch.class})
     private String sku;
-
-    @Schema(description = "Indica se o produto está ativo (true) ou inativo (false)", example = "true")
-    @NotNull(groups = {ValidationGroups.Create.class, ValidationGroups.Update.class})
-    private Boolean ativo;
 
 }

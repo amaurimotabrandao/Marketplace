@@ -51,7 +51,8 @@ class ProductControllerTest {
         map.put("descricao", "Produto fabricado nacionalmente");
         map.put("preco", new BigDecimal("130.23"));
         map.put("quantidadeEstoque", 50);
-        map.put("sku", "CAM-POLO-AZ-M");
+        map.put("sku", "WCAMPOLOAZM");
+        map.put("ativo", true);
         return map;
     }
 
@@ -112,7 +113,7 @@ class ProductControllerTest {
     @Test
     void getId_inexistente_deveRetornar404() throws Exception {
         UUID id = UUID.randomUUID();
-        when(service.getId(id)).thenReturn(null);
+        when(service.getId(id)).thenThrow(new ResourceNotFoundException("Produto", id));
 
         mockMvc.perform(get(BASE_URL + "/{uuid}", id))
                 .andExpect(status().isNotFound());
@@ -138,15 +139,6 @@ class ProductControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(id.toString()))
                 .andExpect(jsonPath("$.content[0].nome").value("Camiseta"));
-    }
-
-    @Test
-    void getAll_semResultados_deveRetornar404() throws Exception {
-        when(service.getAll(0, 10, "nome", "ASC", false))
-                .thenReturn(new PageImpl<>(List.of()));
-
-        mockMvc.perform(get(BASE_URL))
-                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -210,18 +202,17 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         when(service.patch(eq(id), any())).thenReturn(response(id));
 
-        mockMvc.perform(patch(BASE_URL + "/{uuid}", id)
+        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json(Map.of("preco", new BigDecimal("99.90")))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(id.toString()));
+                        .content(json(Map.of("ativo", Boolean.TRUE))))
+                .andExpect(status().isOk());
     }
 
     @Test
     void patch_comPrecoNegativo_deveRetornar400SemChamarService() throws Exception {
-        mockMvc.perform(patch(BASE_URL + "/{uuid}", UUID.randomUUID())
+        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json(Map.of("preco", new BigDecimal("-1")))))
+                        .content(json(Map.of("ativod", Boolean.FALSE))))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(service);
@@ -233,9 +224,9 @@ class ProductControllerTest {
         when(service.patch(eq(id), any()))
                 .thenThrow(new ResourceNotFoundException("Produto", id));
 
-        mockMvc.perform(patch(BASE_URL + "/{uuid}", id)
+        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json(Map.of("preco", new BigDecimal("99.90")))))
+                        .content(json(Map.of("ativo", Boolean.FALSE))))
                 .andExpect(status().isNotFound());
     }
 

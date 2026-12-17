@@ -6,6 +6,7 @@ import com.amb.marketplace.base.ValidationGroups.Create;
 import com.amb.marketplace.base.ValidationGroups.Patch;
 import com.amb.marketplace.base.ValidationGroups.Update;
 import com.amb.marketplace.catalog.dto.request.ProductRequest;
+import com.amb.marketplace.catalog.dto.request.ProductStatusRequest;
 import com.amb.marketplace.catalog.dto.response.ProductResponse;
 import com.amb.marketplace.catalog.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -216,12 +217,12 @@ public class ProductController extends BaseController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping(value = "/{uuid}", produces = MediaType.APPLICATION_JSON_VALUE,
+    @PatchMapping(value = "/{uuid}/status", produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
             operationId = "patch",
-            summary = "Atualiza propriedade de um produto",
-            description = "Atualiza a propriedade passada de um produto pelo uuid",
+            summary = "Atualiza status de um produto",
+            description = "Atualiza a status de um produto pelo uuid",
             responses = {
                     @ApiResponse(
                             responseCode = "200",
@@ -246,8 +247,8 @@ public class ProductController extends BaseController {
                     )
             }
     )
-    public ResponseEntity<?>patch(@PathVariable UUID uuid, @RequestBody @Validated(Patch.class) ProductRequest productRequest) {
-        ProductResponse update = service.patch(uuid, productRequest);
+    public ResponseEntity<?>patch(@PathVariable UUID uuid, @RequestBody @Validated ProductStatusRequest productStatusRequest) {
+        ProductResponse update = service.patch(uuid, productStatusRequest);
         return ResponseEntity.ok(update);
     }
 

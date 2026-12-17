@@ -14,7 +14,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @MappedSuperclass
-public abstract class BaseEntity  {
+public abstract class BaseEntity {
 
     private static final ModelMapper MAPPER = new ModelMapper();
 

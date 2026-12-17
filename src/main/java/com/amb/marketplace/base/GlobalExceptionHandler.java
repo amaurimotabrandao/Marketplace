@@ -73,6 +73,16 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Parâmetro inválido", mensagem, request, null);
     }
 
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<?> handleBadRequestException(BadRequestException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("message", ex.getMessage()));
+    }
+
+
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<MarcketplaceError> handleDataIntegrity(DataIntegrityViolationException ex,
                                                         HttpServletRequest request) {
@@ -88,6 +98,7 @@ public class GlobalExceptionHandler {
                                            HttpServletRequest request, Map<String, String> campos) {
         MarcketplaceError body = new MarcketplaceError(LocalDateTime.now(), status.value(), erro,
                 mensagem, request.getRequestURI(), campos);
+
         return ResponseEntity.status(status).body(body);
     }
 }
