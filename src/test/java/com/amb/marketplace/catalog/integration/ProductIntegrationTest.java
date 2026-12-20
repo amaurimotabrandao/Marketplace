@@ -11,10 +11,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.UUID;
@@ -69,9 +69,9 @@ class ProductIntegrationTest {
                 .andExpect(jsonPath("$.ativo").value(true))
                 .andReturn().getResponse().getContentAsString();
 
-        String id = objectMapper.readTree(response).get("id").asString();
+        String id = objectMapper.readTree(response).get("id").asText();
 
-        mockMvc.perform(get(BASE_URL + "/{uuid}", id))
+        mockMvc.perform(withContext(get(BASE_URL + "/{uuid}", id)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.nome").value("Produto de integração"))
@@ -86,7 +86,7 @@ class ProductIntegrationTest {
         createProduct("SKU00000002")
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(post(BASE_URL)
+        mockMvc.perform(withContext(post(BASE_URL))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(productJson("SKU00000002")))
                 .andExpect(status().isConflict())
@@ -101,7 +101,7 @@ class ProductIntegrationTest {
 
         String firstId = objectMapper.readTree(response).get("id").asString();
 
-        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", firstId)
+        mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", firstId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"ativo": false}
@@ -149,14 +149,14 @@ class ProductIntegrationTest {
 
         String id = objectMapper.readTree(response).get("id").asString();
 
-        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", id)
+        mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", id))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"ativo": false}
                                 """))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(put(BASE_URL + "/{uuid}", id)
+        mockMvc.perform(withContext(put(BASE_URL + "/{uuid}", id))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(productJson("SKU00000005")))
                 .andExpect(status().isConflict());
@@ -193,19 +193,23 @@ class ProductIntegrationTest {
                                 """))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get(BASE_URL).param("itensDeletados", "false"))
+        mockMvc.perform(withContext(get(BASE_URL)).param("itensDeletados", "false"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(0));
 
-        mockMvc.perform(get(BASE_URL).param("itensDeletados", "true"))
+        mockMvc.perform(withContext(get(BASE_URL)).param("itensDeletados", "true"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(1))
                 .andExpect(jsonPath("$.content[0].ativo").value(false));
     }
 
+    private MockHttpServletRequestBuilder withContext(MockHttpServletRequestBuilder request) {
+        return request.contextPath("/api/marketplace");
+    }
+
     private org.springframework.test.web.servlet.ResultActions createProduct(String sku)
             throws Exception {
-        return mockMvc.perform(post(BASE_URL)
+        return mockMvc.perform(withContext(post(BASE_URL))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(productJson(sku)));
     }
