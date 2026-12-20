@@ -1,6 +1,6 @@
 package com.amb.marketplace.catalog.controller;
 
-import com.amb.marketplace.base.ResourceNotFoundException;
+import com.amb.marketplace.base.exception.ResourceNotFoundException;
 import com.amb.marketplace.catalog.dto.response.ProductResponse;
 import com.amb.marketplace.catalog.service.ProductService;
 import org.junit.jupiter.api.Test;
@@ -209,10 +209,12 @@ class ProductControllerTest {
     }
 
     @Test
-    void patch_comPrecoNegativo_deveRetornar400SemChamarService() throws Exception {
+    void patch_comAtivoNulo_deveRetornar400SemChamarService() throws Exception {
         mockMvc.perform(patch(BASE_URL + "/{uuid}/status", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json(Map.of("ativod", Boolean.FALSE))))
+                        .content("""
+                            {"ativo": null}
+                            """))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(service);
@@ -230,25 +232,5 @@ class ProductControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ---------- DELETE ----------
 
-    @Test
-    void delete_existente_deveRetornar204() throws Exception {
-        UUID id = UUID.randomUUID();
-        doNothing().when(service).delete(id);
-
-        mockMvc.perform(delete(BASE_URL + "/{uuid}", id))
-                .andExpect(status().isNoContent());
-
-        verify(service).delete(id);
-    }
-
-    @Test
-    void delete_inexistente_deveRetornar404() throws Exception {
-        UUID id = UUID.randomUUID();
-        doThrow(new ResourceNotFoundException("Produto", id)).when(service).delete(id);
-
-        mockMvc.perform(delete(BASE_URL + "/{uuid}", id))
-                .andExpect(status().isNotFound());
-    }
 }

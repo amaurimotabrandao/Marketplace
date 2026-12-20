@@ -23,7 +23,6 @@ public abstract class BaseDto<E extends BaseEntity> implements Serializable {
     protected String userId;
 
     @Schema(description = "Indica se o produto está ativo (true) ou inativo (false)", example = "true")
-    //@NotNull(groups = {ValidationGroups.Create.class, ValidationGroups.Update.class})
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Boolean ativo;
 

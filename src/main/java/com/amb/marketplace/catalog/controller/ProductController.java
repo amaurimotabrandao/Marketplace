@@ -185,38 +185,6 @@ public class ProductController extends BaseController {
         return ResponseEntity.ok(update);
     }
 
-    @DeleteMapping(value = "/{uuid}", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(
-            operationId = "delete",
-            summary = "Deleta um produto logicamente (Atualiza a flag ativo=false)",
-            description = "Deleta um produto pelo uuid",
-            responses = {
-                    @ApiResponse(
-                            responseCode = "204",
-                            description = "Produto deletado com sucesso",
-                            content = @Content
-                    ),
-                    @ApiResponse(
-                            responseCode = "400",
-                            description = "Dados inválidos",
-                            content = @Content(
-                                    schema = @Schema(implementation = MarcketplaceError.class)
-                            )
-                    ),
-                    @ApiResponse(
-                            responseCode = "404",
-                            description = "Produto não encontrado",
-                            content = @Content(
-                                    schema = @Schema(implementation = MarcketplaceError.class)
-                            )
-                    )
-            }
-    )
-    public ResponseEntity<?>delete(@PathVariable UUID uuid) {
-        service.delete(uuid);
-        return ResponseEntity.noContent().build();
-    }
-
     @PatchMapping(value = "/{uuid}/status", produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(

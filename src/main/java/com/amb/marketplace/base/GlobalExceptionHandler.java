@@ -1,5 +1,7 @@
 package com.amb.marketplace.base;
 
+import com.amb.marketplace.base.exception.BadRequestException;
+import com.amb.marketplace.base.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 
 import jakarta.validation.ConstraintViolationException;
@@ -74,11 +76,10 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<?> handleBadRequestException(BadRequestException ex) {
-
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("message", ex.getMessage()));
+    public ResponseEntity<MarcketplaceError> handleBadRequestException(BadRequestException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "message",
+                ex.getMessage(),
+                request, null);
     }
 
 

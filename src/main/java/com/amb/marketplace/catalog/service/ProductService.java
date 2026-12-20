@@ -1,7 +1,7 @@
 package com.amb.marketplace.catalog.service;
 
 import com.amb.marketplace.base.BaseService;
-import com.amb.marketplace.base.ResourceNotFoundException;
+import com.amb.marketplace.base.exception.ResourceNotFoundException;
 import com.amb.marketplace.catalog.domain.ProductDomain;
 import com.amb.marketplace.catalog.dto.request.ProductRequest;
 import com.amb.marketplace.catalog.dto.request.ProductStatusRequest;
@@ -24,6 +24,7 @@ public class ProductService extends BaseService {
     private final ProductDomain domain;
 
     public ProductResponse save(ProductRequest request) {
+        request.setAtivo(Boolean.TRUE);
         ProductEntity save = repository.save(request.toEntity());
         return save.toDTO(ProductResponse.class);
     }
@@ -48,13 +49,6 @@ public class ProductService extends BaseService {
         entity.updateFrom(productRequest);
 
         return repository.save(entity).toDTO(ProductResponse.class);
-    }
-
-    public void delete(UUID uuid) {
-        ProductEntity entity = repository.findById(uuid)
-                .orElseThrow(() -> new ResourceNotFoundException("Produto", uuid));
-        entity.setAtivo(Boolean.FALSE);
-        repository.save(entity);
     }
 
     public ProductResponse patch(UUID uuid, ProductStatusRequest productStatusRequest) {

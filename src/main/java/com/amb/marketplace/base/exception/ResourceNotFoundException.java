@@ -1,4 +1,4 @@
-package com.amb.marketplace.base;
+package com.amb.marketplace.base.exception;
 
 public class ResourceNotFoundException extends RuntimeException {
 
@@ -7,6 +7,6 @@ public class ResourceNotFoundException extends RuntimeException {
     }
 
     public ResourceNotFoundException(String recurso, Object id) {
-        super(recurso + " não encontrado: " + id);
+        super(recurso + ": não encontrado: " + id);
     }
 }
