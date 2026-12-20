@@ -49,12 +49,14 @@ class ProductDomainTest {
     @Test
     void validStatusUpdate_mesmoStatusAtivo_deveLancarConflictException() {
         assertThatThrownBy(() -> domain.validStatusUpdate(produto(true), true))
-                .isInstanceOf(ConflictException.class);
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("produto já está com o status");
     }
 
     @Test
     void validStatusUpdate_mesmoStatusInativo_deveLancarConflictException() {
         assertThatThrownBy(() -> domain.validStatusUpdate(produto(false), false))
-                .isInstanceOf(ConflictException.class);
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("produto já está com o status");;
     }
 }
