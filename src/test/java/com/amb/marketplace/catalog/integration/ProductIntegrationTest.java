@@ -120,7 +120,7 @@ class ProductIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
 
-        String firstId = objectMapper.readTree(response).get("id").asString();
+        String firstId = objectMapper.readTree(response).get("id").asText();
 
         mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", firstId))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -132,7 +132,7 @@ class ProductIntegrationTest {
         createProduct("SKU00000004")
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", firstId)
+        mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", firstId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"ativo": true}
@@ -146,7 +146,7 @@ class ProductIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
 
-        String id = objectMapper.readTree(response).get("id").asString();
+        String id = objectMapper.readTree(response).get("id").asText();
 
         mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", id))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -167,7 +167,7 @@ class ProductIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
 
-        String id = objectMapper.readTree(response).get("id").asString();
+        String id = objectMapper.readTree(response).get("id").asText();
 
         mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", id))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -183,9 +183,9 @@ class ProductIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
 
-        String id = objectMapper.readTree(response).get("id").asString();
+        String id = objectMapper.readTree(response).get("id").asText();
 
-        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", id)
+        mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", id))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"ativo": false}
