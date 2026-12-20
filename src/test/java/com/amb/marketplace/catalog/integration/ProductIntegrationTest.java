@@ -1,6 +1,5 @@
 package com.amb.marketplace.catalog.integration;
 
-import com.amb.marketplace.catalog.entity.ProductEntity;
 import com.amb.marketplace.catalog.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -99,7 +98,7 @@ class ProductIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
 
-        String firstId = objectMapper.readTree(response).get("id").asString();
+        String firstId = objectMapper.readTree(response).get("id").asText();
 
         mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", firstId))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -123,7 +122,7 @@ class ProductIntegrationTest {
 
         String firstId = objectMapper.readTree(response).get("id").asString();
 
-        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", firstId)
+        mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", firstId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"ativo": false}
@@ -170,7 +169,7 @@ class ProductIntegrationTest {
 
         String id = objectMapper.readTree(response).get("id").asString();
 
-        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", id)
+        mockMvc.perform(withContext(patch(BASE_URL + "/{uuid}/status", id))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"ativo": true}
