@@ -52,7 +52,6 @@ class ProductControllerTest {
         map.put("preco", new BigDecimal("130.23"));
         map.put("quantidadeEstoque", 50);
         map.put("sku", "WCAMPOLOAZM");
-        map.put("ativo", true);
         return map;
     }
 
@@ -214,6 +213,18 @@ class ProductControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {"ativo": null}
+                            """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void patch_body_vazio_retornar400() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{uuid}/status", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {}
                             """))
                 .andExpect(status().isBadRequest());
 

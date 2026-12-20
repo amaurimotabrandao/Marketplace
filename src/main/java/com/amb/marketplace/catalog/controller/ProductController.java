@@ -63,6 +63,13 @@ public class ProductController extends BaseController {
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "Conflito de dados",
+                            content = @Content(
+                                    schema = @Schema(implementation = MarcketplaceError.class)
+                            )
                     )
             }
     )
@@ -173,6 +180,13 @@ public class ProductController extends BaseController {
                     @ApiResponse(
                             responseCode = "404",
                             description = "Produto não encontrado",
+                            content = @Content(
+                                    schema = @Schema(implementation = MarcketplaceError.class)
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "Conflito de dados",
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )

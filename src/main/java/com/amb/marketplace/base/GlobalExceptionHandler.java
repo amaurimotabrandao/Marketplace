@@ -101,7 +101,7 @@ public class GlobalExceptionHandler {
                 ex.getMostSpecificCause().getMessage());
 
         return build(HttpStatus.CONFLICT, "Conflito de dados",
-                "violação de integridade",
+                "Não foi possível concluir a operação devido a um conflito com os dados existentes.",
                 request, null);
     }
 
