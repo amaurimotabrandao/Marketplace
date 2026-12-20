@@ -24,8 +24,9 @@ public class ProductService extends BaseService {
     private final ProductDomain domain;
 
     public ProductResponse save(ProductRequest request) {
-        request.setAtivo(Boolean.TRUE);
-        ProductEntity save = repository.save(request.toEntity());
+        ProductEntity entity = request.toEntity();
+        entity.setAtivo(Boolean.TRUE);
+        ProductEntity save = repository.save(entity);
         return save.toDTO(ProductResponse.class);
     }
 

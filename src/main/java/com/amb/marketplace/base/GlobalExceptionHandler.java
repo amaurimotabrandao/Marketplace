@@ -1,6 +1,7 @@
 package com.amb.marketplace.base;
 
 import com.amb.marketplace.base.exception.BadRequestException;
+import com.amb.marketplace.base.exception.ConflictException;
 import com.amb.marketplace.base.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -53,6 +54,15 @@ public class GlobalExceptionHandler {
                 "Um ou mais campos são inválidos", request, campos);
     }
 
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<MarcketplaceError> handleConflict(
+            ConflictException ex,
+            HttpServletRequest request) {
+
+        return build(HttpStatus.CONFLICT, "Conflito", ex.getMessage(),
+                request, null);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<MarcketplaceError> handleGeneric(Exception ex, HttpServletRequest request) {
         log.error("Erro inesperado em {}", request.getRequestURI(), ex);
@@ -77,7 +87,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<MarcketplaceError> handleBadRequestException(BadRequestException ex, HttpServletRequest request) {
-        return build(HttpStatus.CONFLICT, "message",
+        return build(HttpStatus.BAD_REQUEST, "message",
                 ex.getMessage(),
                 request, null);
     }

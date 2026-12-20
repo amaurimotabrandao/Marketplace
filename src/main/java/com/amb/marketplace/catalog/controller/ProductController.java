@@ -3,7 +3,6 @@ package com.amb.marketplace.catalog.controller;
 import com.amb.marketplace.base.BaseController;
 import com.amb.marketplace.base.MarcketplaceError;
 import com.amb.marketplace.base.ValidationGroups.Create;
-import com.amb.marketplace.base.ValidationGroups.Patch;
 import com.amb.marketplace.base.ValidationGroups.Update;
 import com.amb.marketplace.catalog.dto.request.ProductRequest;
 import com.amb.marketplace.catalog.dto.request.ProductStatusRequest;
@@ -190,7 +189,7 @@ public class ProductController extends BaseController {
     @Operation(
             operationId = "patch",
             summary = "Atualiza status de um produto",
-            description = "Atualiza a status de um produto pelo uuid",
+            description = "Atualiza o status de um produto pelo uuid",
             responses = {
                     @ApiResponse(
                             responseCode = "200",
@@ -209,6 +208,13 @@ public class ProductController extends BaseController {
                     @ApiResponse(
                             responseCode = "404",
                             description = "Produto não encontrado",
+                            content = @Content(
+                                    schema = @Schema(implementation = MarcketplaceError.class)
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "Conflito de dados",
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )

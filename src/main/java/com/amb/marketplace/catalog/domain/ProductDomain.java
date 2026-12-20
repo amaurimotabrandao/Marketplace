@@ -1,6 +1,5 @@
 package com.amb.marketplace.catalog.domain;
 
-import com.amb.marketplace.base.exception.BadRequestException;
 import com.amb.marketplace.base.BaseDomain;
 import com.amb.marketplace.base.exception.ConflictException;
 import com.amb.marketplace.catalog.entity.ProductEntity;
@@ -10,7 +9,7 @@ import org.springframework.stereotype.Component;
 public class ProductDomain extends BaseDomain {
     public void validUpdate(ProductEntity entity) {
         if (!entity.getAtivo()) {
-            throw new BadRequestException("produto inativo não pode ser alterado");
+            throw new ConflictException("produto inativo não pode ser alterado");
         }
     }
 
