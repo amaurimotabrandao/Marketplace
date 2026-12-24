@@ -8,7 +8,11 @@ import com.amb.marketplace.catalog.dto.request.ProductRequest;
 import com.amb.marketplace.catalog.dto.request.ProductStatusRequest;
 import com.amb.marketplace.catalog.dto.response.ProductResponse;
 import com.amb.marketplace.catalog.service.ProductService;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -29,7 +33,14 @@ import java.net.URI;
 import java.util.UUID;
 
 @Validated
-@Tag(name = "Produtos", description = "Operações de cadastro, consulta, atualização e remoção de produtos")
+@OpenAPIDefinition(
+        info = @Info(
+                title = "Marketplace API",
+                version = "1.0.0",
+                description = "API REST para gerenciamento de produtos e integração entre compradores e vendedores."
+        )
+)
+@Tag(name = "Produtos", description = "Operações de cadastro, consulta e atualização de produtos")
 @RequiredArgsConstructor
 @RequestMapping(value = "/v1/product")
 @RestController
@@ -58,22 +69,22 @@ public class ProductController extends BaseController {
                             )
                     ),
                     @ApiResponse(
-                            responseCode = "404",
-                            description = "Produto não encontrado",
+                            responseCode = "409",
+                            description = "Conflito de dados",
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )
                     ),
                     @ApiResponse(
-                            responseCode = "409",
-                            description = "Conflito de dados",
+                            responseCode = "500",
+                            description = "Erro interno",
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )
                     )
             }
     )
-    public ResponseEntity<?> save(@RequestBody  @Validated(Create.class) ProductRequest request) {
+    public ResponseEntity<ProductResponse> save(@RequestBody  @Validated(Create.class) ProductRequest request) {
         ProductResponse saved = service.save(request);
 
         URI location = ServletUriComponentsBuilder
@@ -111,10 +122,17 @@ public class ProductController extends BaseController {
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )
+                    ),
+                    @ApiResponse(
+                            responseCode = "500",
+                            description = "Erro interno",
+                            content = @Content(
+                                    schema = @Schema(implementation = MarcketplaceError.class)
+                            )
                     )
             }
     )
-    public ResponseEntity<?>getId(@PathVariable UUID uuid) {
+    public ResponseEntity<ProductResponse>getId(@PathVariable @Parameter(in = ParameterIn.PATH, description = "UUID para busca ex. 443ac5e1-cf8e-4da1-8b93-3d952b100c20") UUID uuid) {
         ProductResponse productResponse = service.getId(uuid);
         return ResponseEntity.ok(productResponse);
     }
@@ -128,10 +146,7 @@ public class ProductController extends BaseController {
             responses = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Produtos encontrados com sucesso",
-                            content = @Content(
-                                    schema = @Schema(implementation = ProductResponse.class)
-                            )
+                            description = "Produtos encontrados com sucesso"
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -139,19 +154,34 @@ public class ProductController extends BaseController {
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )
+                    ),
+                    @ApiResponse(
+                            responseCode = "500",
+                            description = "Erro interno",
+                            content = @Content(
+                                    schema = @Schema(implementation = MarcketplaceError.class)
+                            )
                     )
             }
     )
-    public ResponseEntity<?>getAll(@RequestParam(value = "page", defaultValue = "0") @PositiveOrZero Integer page,
-                                   @RequestParam(value = "size", defaultValue = "10") @Min(1) @Max(100) Integer size,
-                                   @RequestParam(value = "orderBy", defaultValue = "nome")
-                                       @Pattern(regexp = "nome|preco|sku|quantidadeEstoque",
-                                               message = "deve ser um dos valores: " +
-                                                       "nome, preco, sku, quantidadeEstoque") String orderBy,
-                                   @RequestParam(value = "direction", defaultValue = "ASC")
-                                       @Pattern(regexp = "(?i)ASC|DESC",
-                                               message = "deve ser ASC ou DESC") String direction,
-                                    @RequestParam(value = "itensDeletados", defaultValue = "false") Boolean itensDeletados) {
+    public ResponseEntity<Page<ProductResponse>>getAll(
+            @Parameter(description = "Página de busca minimo 0")
+            @RequestParam(value = "page", defaultValue = "0") @PositiveOrZero Integer page,
+
+            @Parameter(description = "Quantidade de itens de retorno minimo 1 e máximo 100")
+            @RequestParam(value = "size", defaultValue = "10") @Min(1) @Max(100) Integer size,
+
+            @Parameter(description = "Campo para ordenação dos itens, nome, preço, sku e quantidadeEstoque são aceitos")
+            @RequestParam(value = "orderBy", defaultValue = "nome")
+            @Pattern(regexp = "nome|preco|sku|quantidadeEstoque",
+                    message = "deve ser um dos valores: nome, preco, sku, quantidadeEstoque") String orderBy,
+
+            @RequestParam(value = "direction", defaultValue = "ASC")
+            @Pattern(regexp = "(?i)ASC|DESC", message = "deve ser ASC ou DESC") String direction,
+
+            @RequestParam(value = "itensDeletados", defaultValue = "false")
+            @Parameter(description = "utilize true para incluir itens deletados logicamente ou false para trazer apenas os ativos")
+                                                           Boolean itensDeletados) {
         Page<ProductResponse> productResponsePage = service.getAll(page, size, orderBy, direction, itensDeletados);
         return ResponseEntity.ok(productResponsePage);
     }
@@ -161,7 +191,7 @@ public class ProductController extends BaseController {
     @Operation(
             operationId = "update",
             summary = "Atualiza um produto",
-            description = "Atualiza um produto pelo uuid",
+            description = "Atualiza um produto pelo UUID",
             responses = {
                     @ApiResponse(
                             responseCode = "200",
@@ -190,10 +220,18 @@ public class ProductController extends BaseController {
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )
+                    ),
+                    @ApiResponse(
+                            responseCode = "500",
+                            description = "Erro interno",
+                            content = @Content(
+                                    schema = @Schema(implementation = MarcketplaceError.class)
+                            )
                     )
             }
     )
-    public ResponseEntity<?>update(@PathVariable UUID uuid, @RequestBody @Validated(Update.class) ProductRequest productRequest) {
+    public ResponseEntity<ProductResponse>update(@PathVariable @Parameter(in = ParameterIn.PATH, description = "UUID para busca ex. 443ac5e1-cf8e-4da1-8b93-3d952b100c20") UUID uuid,
+                                                 @RequestBody @Validated(Update.class) ProductRequest productRequest) {
         ProductResponse update = service.update(uuid, productRequest);
         return ResponseEntity.ok(update);
     }
@@ -203,7 +241,7 @@ public class ProductController extends BaseController {
     @Operation(
             operationId = "patch",
             summary = "Atualiza status de um produto",
-            description = "Atualiza o status de um produto pelo uuid",
+            description = "Atualiza o status de um produto pelo UUID, true ativa um produto e false desativa",
             responses = {
                     @ApiResponse(
                             responseCode = "200",
@@ -232,10 +270,18 @@ public class ProductController extends BaseController {
                             content = @Content(
                                     schema = @Schema(implementation = MarcketplaceError.class)
                             )
+                    ),
+                    @ApiResponse(
+                            responseCode = "500",
+                            description = "Erro interno",
+                            content = @Content(
+                                    schema = @Schema(implementation = MarcketplaceError.class)
+                            )
                     )
             }
     )
-    public ResponseEntity<?>patch(@PathVariable UUID uuid, @RequestBody @Validated ProductStatusRequest productStatusRequest) {
+    public ResponseEntity<ProductResponse>patch(@PathVariable @Parameter(in = ParameterIn.PATH, description = "UUID para busca ex. 443ac5e1-cf8e-4da1-8b93-3d952b100c20") UUID uuid,
+                                                @RequestBody @Validated ProductStatusRequest productStatusRequest) {
         ProductResponse update = service.patch(uuid, productStatusRequest);
         return ResponseEntity.ok(update);
     }

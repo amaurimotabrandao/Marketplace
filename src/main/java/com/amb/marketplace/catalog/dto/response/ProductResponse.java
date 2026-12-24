@@ -26,6 +26,4 @@ public class ProductResponse extends BaseDto<ProductEntity> {
     @Schema(description = "Código único do produto no catálogo do negócio", example = "CAMPOLOAZMR")
     private String sku;
 
-    @Schema(description = "Indica se o produto está ativo(True) ou inativo(False)", example = "true")
-    private Boolean ativo;
  }

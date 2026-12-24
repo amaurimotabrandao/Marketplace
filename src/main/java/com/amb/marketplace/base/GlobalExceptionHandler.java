@@ -87,7 +87,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<MarcketplaceError> handleBadRequestException(BadRequestException ex, HttpServletRequest request) {
-        return build(HttpStatus.BAD_REQUEST, "message",
+        return build(HttpStatus.BAD_REQUEST, "Dados inválidos",
                 ex.getMessage(),
                 request, null);
     }
